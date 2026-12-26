@@ -1,7 +1,6 @@
 /**
- * @fileoverview Centralised global error interception and routing middleware.
+ * Centralised global error interception and routing middleware.
  * Catches unhandled exceptions, sanitises system stack traces, and transforms Multer stream errors.
- * @module middleware/errorMiddleware
  */
 
 /**
@@ -19,7 +18,7 @@ const errorHandler = (err, req, res, next) => {
     let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
     let message = err.message;
 
-    if (err.message === "LIMIT_FILE_SIZE") {
+    if (err.code === "LIMIT_FILE_SIZE" || err.message === "File too large") {
         statusCode = 400;
         message = "File upload rejected. Maximum allowance threshold constraint is 5MB.";
     } else if (err.message === "LIMIT_UNSUPPORTED_FILE_TYPE") {

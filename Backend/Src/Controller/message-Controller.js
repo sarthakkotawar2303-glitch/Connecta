@@ -1,12 +1,3 @@
-/**
- * @fileoverview Message controller layer managing text workflows, historical timelines,
- * cryptographic state tracking, real-time read receipts, and user access validation.
- * @module controllers/messageController
- * @requires models/Chat
- * @requires models/Message
- * @requires models/User
- */
-
 const Chat = require("../Model/chatModel");
 const Message = require("../Model/msgModel");
 const User = require("../Model/userModel");
@@ -16,11 +7,6 @@ const User = require("../Model/userModel");
  * @apiName AllMessages
  * @apiGroup Messages
  * @description Fetches all messages for a specific chat, populating sender and chat details.
- * 
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response stream.
- * @param {import('express').NextFunction} next - Express next middleware function.
- * @returns {Promise<import('express').Response>}
  */
 const allMessages = async (req, res, next) => {
   try {
@@ -49,6 +35,7 @@ const allMessages = async (req, res, next) => {
       data: messages,
     });
   } catch (error) {
+    console.error("Error comes in AllMessages : ", error)
     return next(error);
   }
 };
@@ -95,6 +82,7 @@ const sendMessage = async (req, res, next) => {
       data: message,
     });
   } catch (error) {
+    console.error("Error comes in sendMessage", error)
     return next(error);
   }
 };
@@ -126,6 +114,7 @@ const markAsRead = async (req, res, next) => {
       message: "Messages marked as read",
     });
   } catch (error) {
+    console.error("Error comes int markAsRead", error)
     return next(error);
   }
 };
@@ -138,8 +127,15 @@ const markAsRead = async (req, res, next) => {
  */
 const getUnreadCounts = async (req, res, next) => {
   try {
+    // Only count unread messages within chats this user belongs to
+    const userChats = await Chat.find(
+      { users: { $elemMatch: { $eq: req.user._id } } },
+      { _id: 1 }
+    );
+    const chatIds = userChats.map((c) => c._id);
+
     const unreadCounts = await Message.aggregate([
-      { $match: { readBy: { $nin: [req.user._id] } } },
+      { $match: { chat: { $in: chatIds }, readBy: { $nin: [req.user._id] } } },
       { $group: { _id: "$chat", count: { $sum: 1 } } },
     ]);
 
@@ -155,6 +151,7 @@ const getUnreadCounts = async (req, res, next) => {
       data: countsMap,
     });
   } catch (error) {
+    console.error("Error comes in getUnReadCounts")
     return next(error);
   }
 };
@@ -216,6 +213,7 @@ const deleteMessage = async (req, res, next) => {
       data: updatedMessage,
     });
   } catch (error) {
+    console.error("Error Comes in deleteMessage", error)
     return next(error);
   }
 };
@@ -280,6 +278,7 @@ const editMessage = async (req, res, next) => {
       data: updated,
     });
   } catch (error) {
+    console.error("Error comes in editMessage")
     return next(error);
   }
 };

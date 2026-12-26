@@ -16,7 +16,7 @@ export const useChatActions = () => {
     setOnlineUsers,
   } = useChatContext();
 
-  // ─── Chat Actions ──────────────────────────────────────────────────────────
+ 
 
   const fetchChats = useCallback(async () => {
     if (!user?.accessToken) return;
@@ -149,9 +149,18 @@ export const useChatActions = () => {
     try {
       const { data } = await api.post("/message", { chatId, content });
       setMessages((prev) => [...prev, data]);
-      setChats((prev) =>
-        prev.map((c) => c._id === chatId ? { ...c, latestMessage: data } : c)
-      );
+      setChats((prev) => {
+        const updated = prev.map((c) =>
+          c._id === chatId ? { ...c, latestMessage: data } : c
+        );
+        // Move chat to top after sending
+        const idx = updated.findIndex((c) => c._id === chatId);
+        if (idx > 0) {
+          const [chat] = updated.splice(idx, 1);
+          updated.unshift(chat);
+        }
+        return updated;
+      });
       socketService.emit("new message", data);
     } catch (error) {
       console.error("sendMessage:", error?.response?.data?.message);

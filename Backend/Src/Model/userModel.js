@@ -4,16 +4,8 @@ const bcrypt = require('bcrypt');
 
 
 /**
- * @typedef {Object} IUser
- * @property {string} username - The cleartext display name chosen by the user.
- * @property {string} email - Unique, lowercase email address utilized for login notifications.
- * @property {string} password - Hashed security credentials (excluded from standard queries by default).
- * @property {string} [refreshToken] - Optional active session JWT token for renewing credentials.
- * @property {string} pic - Fully qualified URL pointing to the user's avatar image resource.
- * @property {boolean} isOnline - Real-time network socket status indicator.
- * @property {Date} lastSeen - Timestamp logging the user's most recent interaction or heartbeat event.
- * @property {Date} createdAt - Automated timestamp marking account generation date.
- * @property {Date} updatedAt - Automated timestamp detailing the last field modification date.
+ * Schema defining user identity, authentication credentials, profile details,
+ * and real-time presence indicators (online status and activity timestamps).
  */
 
 const UserSchema = new mongoose.Schema({

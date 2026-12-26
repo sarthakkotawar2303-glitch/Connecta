@@ -1,7 +1,6 @@
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-
 const uploadDir = path.join(__dirname, '../uploads');
 
 if (!fs.existsSync(uploadDir)) {
@@ -27,10 +26,6 @@ const storage = multer.diskStorage({
 /**
  * Mime-type traffic analysis gate. Validates file headers to guarantee 
  * only valid media extensions bypass boundary layers.
- * 
- * @param {import('express').Request} req - Express request wrapper context.
- * @param {Express.Multer.File} file - Multer binary file metadata descriptor.
- * @param {function} cb - Resolution completion callback execution hook.
  */
 const checkFileFilter = (req, file, cb) => {
     if (file.mimetype && file.mimetype.startsWith("image/")) {

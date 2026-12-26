@@ -4,6 +4,7 @@ const {
   loginUser,
   allUsers,
   logoutUser,
+  refreshAccessToken,
 } = require("../Controller/user-Controller");
 
 const upload = require("../Middleware/uploadMiddleware");
@@ -24,6 +25,13 @@ router.post("/signup", upload.single("pic"), signUp);
  * @access Public
  */
 router.post("/login", loginUser);
+
+/**
+ * @route POST /api/user/refresh
+ * @desc Exchanges a valid refresh token (from HttpOnly cookie) for a new access token
+ * @access Public (uses refresh token cookie instead of Bearer token)
+ */
+router.post("/refresh", refreshAccessToken);
 
 /**
  * @route POST /api/user/logout

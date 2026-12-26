@@ -4,14 +4,8 @@ const User = require("../Model/userModel");
 /**
  * Intercepts incoming HTTP requests to validate bearer tokens inside authorization headers.
  * Hydrates the Express request context with account profiles while stripping access credentials.
- * 
- * @async
- * @function auth
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response stream.
- * @param {import('express').NextFunction} next - Pipeline advancement callback hook.
- * @returns {Promise<import('express').Response|void>} Advances pipeline if token parses; blocks with 401 on exceptions.
  */
+
 const auth = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;

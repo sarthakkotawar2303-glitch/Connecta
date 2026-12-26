@@ -6,7 +6,7 @@ class SocketService {
   }
 
   connect(url, userId) {
-    if (this.socket?.connected) return;
+    if (this.socket) return;
 
     this.socket = io(url, {
       transports: ["websocket"],

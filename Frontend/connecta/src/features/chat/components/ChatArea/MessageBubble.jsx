@@ -52,14 +52,6 @@ const MessageBubble = ({
       )}
 
       <div className={`flex items-end gap-1.5 max-w-sm lg:max-w-md ${isMe ? "flex-row-reverse" : "flex-row"}`}>
-        <MessageMenu
-          msg={msg}
-          currentUserId={currentUserId}
-          onEdit={onEdit}
-          onDeleteForMe={onDeleteForMe}
-          onDeleteForEveryone={onDeleteForEveryone}
-        />
-
         <div className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
           {showName && (
             <p className="text-xs text-on-surface-variant mb-1 ml-1 font-mono tracking-wide">{msg.sender?.username}</p>
@@ -70,32 +62,41 @@ const MessageBubble = ({
               {msg.isDeleted ? "This message was deleted" : "You deleted this message"}
             </div>
           ) : (
-            <div
-              className={`relative px-4 py-3.5 text-sm break-words leading-relaxed shadow-md ${
-                isMe
-                  ? `bg-[#007AFF] text-white rounded-2xl rounded-tr-none`
-                  : `bg-[#1E293B] text-slate-100 border border-[#334155]/30 rounded-2xl rounded-tl-none`
-              }`}
-            >
-              <span className="pr-16 text-body-md font-body-md">{msg.content}</span>
+            <div className={`flex items-end gap-1.5 ${isMe ? "flex-row-reverse" : "flex-row"}`}>
+              <MessageMenu
+                msg={msg}
+                currentUserId={currentUserId}
+                onEdit={onEdit}
+                onDeleteForMe={onDeleteForMe}
+                onDeleteForEveryone={onDeleteForEveryone}
+              />
+              <div
+                className={`relative px-4 py-3.5 text-sm break-words leading-relaxed shadow-md ${
+                  isMe
+                    ? `bg-[#007AFF] text-white rounded-2xl rounded-tr-none`
+                    : `bg-[#1E293B] text-slate-100 border border-[#334155]/30 rounded-2xl rounded-tl-none`
+                }`}
+              >
+                <span className="pr-16 text-body-md font-body-md">{msg.content}</span>
 
-              <span className="absolute bottom-1.5 right-2.5 flex items-center gap-1">
-                {msg.isEdited && (
-                  <span className={`text-[9px] leading-none italic font-mono ${isMe ? "text-white/60" : "text-slate-400"}`}>
-                    edited
+                <span className="absolute bottom-1.5 right-2.5 flex items-center gap-1">
+                  {msg.isEdited && (
+                    <span className={`text-[9px] leading-none italic font-mono ${isMe ? "text-white/60" : "text-slate-400"}`}>
+                      edited
+                    </span>
+                  )}
+                  <span className={`text-[9px] leading-none font-mono ${isMe ? "text-white/70" : "text-slate-400"}`}>
+                    {formatRelativeTime(msg.createdAt)}
                   </span>
-                )}
-                <span className={`text-[9px] leading-none font-mono ${isMe ? "text-white/70" : "text-slate-400"}`}>
-                  {formatRelativeTime(msg.createdAt)}
+                  {isMe && (
+                    <MessageStatus
+                      msg={msg}
+                      currentUserId={currentUserId}
+                      deliveredMessages={deliveredMessages}
+                    />
+                  )}
                 </span>
-                {isMe && (
-                  <MessageStatus
-                    msg={msg}
-                    currentUserId={currentUserId}
-                    deliveredMessages={deliveredMessages}
-                  />
-                )}
-              </span>
+              </div>
             </div>
           )}
         </div>

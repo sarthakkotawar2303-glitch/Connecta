@@ -57,6 +57,7 @@ const accessChats = async (req, res, next) => {
       data: fullChat,
     });
   } catch (error) {
+    console.error("Error in accessChats:", error);
     return next(error);
   }
 };
@@ -87,6 +88,7 @@ const fetchChats = async (req, res, next) => {
       data: chats,
     });
   } catch (error) {
+    console.error("Error in fetchChats:", error);
     return next(error);
   }
 };
@@ -148,6 +150,7 @@ const createGroupChat = async (req, res, next) => {
       data: fullGroupChat,
     });
   } catch (error) {
+    console.error("Error in createGroupChat:", error);
     return next(error);
   }
 };
@@ -198,6 +201,7 @@ const renameGroup = async (req, res, next) => {
       data: updatedChat,
     });
   } catch (error) {
+    console.error("Error in renameGroup:", error);
     return next(error);
   }
 };
@@ -248,6 +252,7 @@ const removeFromGroup = async (req, res, next) => {
       data: updatedChat,
     });
   } catch (error) {
+    console.error("Error in removeFromGroup:", error);
     return next(error);
   }
 };
@@ -257,10 +262,6 @@ const removeFromGroup = async (req, res, next) => {
  * @apiName AddToGroup
  * @apiGroup Chat
  * @description Adds a user to a group chat. Only the admin can perform this action.
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
- * @param {import('express').NextFunction} next - Express next middleware function.
- * @returns {Promise<import('express').Response>}
  */
 const addToGroup = async (req, res, next) => {
   try {
@@ -302,6 +303,7 @@ const addToGroup = async (req, res, next) => {
       data: added,
     });
   } catch (error) {
+    console.error("Error comes in addTogroup", error)
     return next(error);
   }
 };

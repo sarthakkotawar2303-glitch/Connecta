@@ -36,11 +36,18 @@ export const useSocketEvents = () => {
       if (currentChat?._id === newMessage.chat?._id) {
         setMessages((prev) => [...prev, newMessage]);
       }
-      setChats((prev) =>
-        prev.map((c) =>
+      setChats((prev) => {
+        const updated = prev.map((c) =>
           c._id === newMessage.chat?._id ? { ...c, latestMessage: newMessage } : c
-        )
-      );
+        );
+        // Move chat with new message to top of list
+        const idx = updated.findIndex((c) => c._id === newMessage.chat?._id);
+        if (idx > 0) {
+          const [chat] = updated.splice(idx, 1);
+          updated.unshift(chat);
+        }
+        return updated;
+      });
     };
 
     const handleNotificationReceived = (newMessage) => {
@@ -49,9 +56,18 @@ export const useSocketEvents = () => {
       if (currentChat?._id !== chatId) {
         setUnreadCounts((prev) => ({ ...prev, [chatId]: (prev[chatId] || 0) + 1 }));
       }
-      setChats((prev) =>
-        prev.map((c) => c._id === chatId ? { ...c, latestMessage: newMessage } : c)
-      );
+      setChats((prev) => {
+        const updated = prev.map((c) =>
+          c._id === chatId ? { ...c, latestMessage: newMessage } : c
+        );
+        // Move chat with notification to top of list
+        const idx = updated.findIndex((c) => c._id === chatId);
+        if (idx > 0) {
+          const [chat] = updated.splice(idx, 1);
+          updated.unshift(chat);
+        }
+        return updated;
+      });
     };
 
     const handleTyping = ({ chatId, username }) => {
@@ -135,7 +151,6 @@ export const useSocketEvents = () => {
       socketService.off("message edited", handleMessageEdited);
       socketService.off("message delivered", handleMessageDelivered);
 
-      socketService.disconnect();
     };
   }, [user?._id, setMessages, setChats, setUnreadCounts, setTypingInfo, setOnlineUsers, setDeliveredMessages]);
 };

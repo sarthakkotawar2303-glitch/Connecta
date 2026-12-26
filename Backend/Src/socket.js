@@ -1,19 +1,7 @@
-/**
- * @fileoverview Socket.io real-time event handlers and initialization.
- * @module Src/socket
- * @requires socket.io
- * @requires models/User
- */
-
 const { Server } = require("socket.io");
 const User = require("./Model/userModel");
 
-/**
- * Initializes Socket.io server and registers event handlers.
- * 
- * @param {import('http').Server} server - The HTTP server instance.
- * @returns {Server} The initialized Socket.io Server instance.
- */
+
 const initSocket = (server) => {
   const clientOrigin = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, "") : "";
   const io = new Server(server, {

@@ -1,6 +1,8 @@
 const User = require("../Model/userModel");
 const { generateAccessToken, generateRefreshToken } = require("../service/authTokens");
 const uploadToCloudinary = require("../service/cloudinary");
+const fs = require("fs");
+const jwt = require("jsonwebtoken");
 
 /**
  * @api {post} /api/user/signup Create User Account
@@ -36,9 +38,14 @@ const signUp = async (req, res, next) => {
     if (req.file) {
       try {
         const uploaded = await uploadToCloudinary(req.file.path);
-        imageUrl = uploaded.url;
+        imageUrl = uploaded.url || imageUrl;
       } catch (uploadError) {
         console.error("Cloudinary upload failed, falling back to default placeholder:", uploadError);
+      } finally {
+        // Clean up temp file regardless of upload success/failure
+        fs.unlink(req.file.path, (err) => {
+          if (err) console.error("Failed to clean up temp file:", err.message);
+        });
       }
     }
 
@@ -129,6 +136,7 @@ const loginUser = async (req, res, next) => {
       },
     });
   } catch (error) {
+    console.error("Error comes in loginUser", error)
     return next(error);
   }
 };
@@ -145,11 +153,11 @@ const allUsers = async (req, res, next) => {
 
     const keyword = search
       ? {
-          $or: [
-            { username: { $regex: search, $options: "i" } },
-            { email: { $regex: search, $options: "i" } },
-          ],
-        }
+        $or: [
+          { username: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
+        ],
+      }
       : {};
 
     const users = await User.find({
@@ -162,6 +170,7 @@ const allUsers = async (req, res, next) => {
       data: users,
     });
   } catch (error) {
+    console.error("Error comes in allUsers", error)
     return next(error);
   }
 };
@@ -191,6 +200,62 @@ const logoutUser = async (req, res, next) => {
       message: "Logged out successfully",
     });
   } catch (error) {
+    console.error("Error comes in logoutUser", error)
+    return next(error);
+  }
+};
+
+/**
+ * @api {post} /api/user/refresh Refresh Access Token
+ * @apiName RefreshToken
+ * @apiGroup Authentication
+ * @description Validates the refresh token from the HttpOnly cookie, issues a new access token,
+ * and returns updated user data. This prevents forced re-login when the short-lived access token expires.
+ */
+const refreshAccessToken = async (req, res, next) => {
+  try {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (!refreshToken) {
+      return res.status(401).json({
+        success: false,
+        message: "No refresh token provided",
+      });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    } catch (err) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired refresh token",
+      });
+    }
+
+    const user = await User.findOne({ _id: decoded.id, refreshToken });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Refresh token revoked or user not found",
+      });
+    }
+
+    const newAccessToken = generateAccessToken(user._id);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        _id: user._id,
+        username: user.username,
+        email: user.email,
+        pic: user.pic,
+        accessToken: newAccessToken,
+      },
+    });
+  } catch (error) {
+    console.error("Error in refreshAccessToken:", error);
     return next(error);
   }
 };
@@ -200,4 +265,5 @@ module.exports = {
   loginUser,
   allUsers,
   logoutUser,
+  refreshAccessToken,
 };
